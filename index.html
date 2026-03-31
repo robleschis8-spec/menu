@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>🍽️ Facilita tu horario de comidas</title>
+
+<style>
+body{
+  font-family:Arial,sans-serif;
+  margin:0;
+  background:url("https://images.unsplash.com/photo-1542838132-92c53300491e");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+/* SECCIONES + TRANSICIÓN */
+.seccion{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  background: rgba(255,255,255,0.6);
+  backdrop-filter: blur(6px);
+
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.oculta{
+  opacity:0;
+  transform:translateY(30px);
+  pointer-events:none;
+  position:absolute;
+  width:100%;
+}
+
+.visible{
+  opacity:1;
+  transform:translateY(0);
+}
+
+/* TITULO */
+h1{
+  font-size:40px;
+  color:white;
+  text-shadow:
+    0 0 10px #ff9800,
+    0 0 20px #ff9800,
+    0 0 40px #ff6f00;
+}
+
+p{
+  color:white;
+  font-size:18px;
+  text-shadow:0 0 10px rgba(0,0,0,0.6);
+}
+
+/* BOTONES */
+button{
+  padding:14px 28px;
+  margin:10px;
+  border:none;
+  border-radius:30px;
+  background: linear-gradient(45deg,#ff9800,#ff5722);
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+  box-shadow:0 0 15px rgba(255,140,0,0.7);
+  transition:0.3s;
+}
+
+button:hover{
+  transform:scale(1.05);
+  box-shadow:0 0 25px rgba(255,140,0,1);
+}
+
+/* OPCIONES */
+.opciones{
+  background: rgba(255,255,255,0.9);
+  padding:25px;
+  border-radius:20px;
+  color:black;
+  box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+.opciones label{
+  display:block;
+  margin:10px;
+  padding:12px;
+  border-radius:12px;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.opciones label:hover{
+  background:#ffe0b2;
+}
+
+/* TABLA */
+.container{width:90%}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  background:white;
+  border-radius:15px;
+  overflow:hidden;
+}
+
+th{
+  background:#ff9800;
+  color:white;
+  padding:12px;
+}
+
+td{
+  padding:10px;
+}
+
+tr:nth-child(even){
+  background:#f2f2f2;
+}
+
+/* LISTA */
+.lista{
+  display:none;
+  background:white;
+  padding:20px;
+  border-radius:15px;
+  margin-top:20px;
+}
+
+.mensaje{
+  font-size:20px;
+  color:#ff6f00;
+  margin-bottom:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="seccion visible" id="inicio">
+<h1>🍽️ Facilita tu horario de comidas</h1>
+<p>Organiza tu semana de forma sencilla</p>
+<button onclick="irPreguntas()">Iniciar</button>
+</div>
+
+<div class="seccion oculta" id="preguntas">
+<h2>🥗 Elige tu estilo de alimentación</h2>
+
+<div class="opciones">
+<label><input type="radio" name="tipo" value="proteina"> 🥩 Alta en proteínas</label>
+<label><input type="radio" name="tipo" value="bajaproteina"> 🥦 Baja en proteínas</label>
+<label><input type="radio" name="tipo" value="calorias"> 🍕 Alta en calorías</label>
+<label><input type="radio" name="tipo" value="bajacalorias"> 🥗 Baja en calorías</label>
+<label><input type="radio" name="tipo" value="grasas"> 🍔 Alta en grasas</label>
+<label><input type="radio" name="tipo" value="variado"> 🍽️ Comida variada</label>
+</div>
+
+<button onclick="generarMenu()">Generar Menú</button>
+</div>
+
+<div class="seccion oculta" id="contenido">
+<h1>Horario de comidas</h1>
+<div class="mensaje" id="mensaje"></div>
+
+<button onclick="mostrarMenu()">Ver Menú</button>
+<button onclick="mostrarLista()">Ver Lista</button>
+
+<div class="container">
+<table id="menu"></table>
+<div class="lista" id="lista"></div>
+</div>
+</div>
+
+<script>
+function cambiar(actual,siguiente){
+ document.getElementById(actual).classList.remove('visible');
+ document.getElementById(actual).classList.add('oculta');
+
+ setTimeout(()=>{
+   document.getElementById(siguiente).classList.remove('oculta');
+   document.getElementById(siguiente).classList.add('visible');
+ },200);
+}
+
+function irPreguntas(){
+ cambiar('inicio','preguntas');
+}
+
+function generarMenu(){
+ cambiar('preguntas','contenido');
+
+ let dias=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+ let menuHTML=`<tr><th>Día</th><th>Desayuno</th><th>Almuerzo</th><th>Cena</th></tr>`;
+ let ingredientes=new Set();
+
+ let desayunos=["Huevos","Yogurt","Fruta","Cereal","Pan","Jugos","Fruta"];
+ let almuerzos=["Lomo saltado","Arroz con pollo","Pizza","Ensalada","Arroz con pollo","Pizza","Lomo saltado"];
+ let cenas=["Ensalada","Pizza","Yogurt","Pan","Ensalada","Pizza","Fruta"];
+
+ const recetas={
+ "Huevos":["huevos"],
+ "Yogurt":["leche"],
+ "Pan":["harina"],
+ "Fruta":["fruta"],
+ "Cereal":["avena","leche"],
+ "Jugos":["fruta","agua"],
+ "Lomo saltado":["carne","cebolla","tomate"],
+ "Arroz con pollo":["arroz","pollo"],
+ "Pizza":["harina","queso"],
+ "Ensalada":["lechuga","tomate"]
+ };
+
+ for(let i=0;i<7;i++){
+ menuHTML+=`<tr>
+ <td>${dias[i]}</td>
+ <td>${desayunos[i]}</td>
+ <td>${almuerzos[i]}</td>
+ <td>${cenas[i]}</td>
+ </tr>`;
+
+ [desayunos[i],almuerzos[i],cenas[i]].forEach(plato=>{
+ if(recetas[plato]){
+ recetas[plato].forEach(ing=>ingredientes.add(ing));
+ }
+ });
+ }
+
+ document.getElementById('mensaje').innerText="Plan personalizado";
+ document.getElementById('menu').innerHTML=menuHTML;
+
+ let listaHTML=`<h2>🛒 Lista de Compras</h2><ul>`;
+ ingredientes.forEach(i=>{listaHTML+=`<li>${i}</li>`});
+ listaHTML+=`</ul>`;
+
+ document.getElementById('lista').innerHTML=listaHTML;
+}
+
+function mostrarLista(){
+ document.getElementById('lista').style.display='block';
+ document.getElementById('menu').style.display='none';
+}
+
+function mostrarMenu(){
+ document.getElementById('lista').style.display='none';
+ document.getElementById('menu').style.display='table';
+}
+</script>
+
+</body>
+</html>
